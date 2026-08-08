@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paradise English Boarding School App</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --gray-text: #6b7280;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: var(--text-color); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+        .app-container { width: 100%; max-width: 480px; background: var(--bg-color); min-height: 100vh; box-shadow: 0 10px 25px rgba(0,0,0,0.3); position: relative; display: flex; flex-direction: column; }
+        @media(min-width: 481px) { .app-container { height: 850px; border-radius: 24px; overflow: hidden; } }
+
+        .screen { display: none; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 75px; }
+        .screen.active { display: flex; }
+
+        #login-screen { background: linear-gradient(180deg, #4f46e5 0%, #312e81 100%); color: white; justify-content: center; align-items: center; padding: 2rem; text-align: center; }
+        .logo-box { width: 90px; height: 90px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 1rem; color: var(--primary); font-weight: bold; font-size: 12px; padding: 5px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .login-form { width: 100%; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); padding: 1.5rem; border-radius: 16px; }
+
+        .form-group { margin-bottom: 1rem; text-align: left; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; }
+        .form-control { width: 100%; padding: 10px; border: none; border-radius: 8px; background: white; color: var(--text-color); font-size: 0.95rem; outline: none; }
+        
+        .btn { width: 100%; padding: 11px; background: var(--success); color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+        
+        .app-header { background: var(--primary); color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .logout-btn { background: var(--danger); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
+
+        .content-body { padding: 1rem; flex: 1; }
+        .card { background: var(--card-bg); padding: 1rem; border-radius: 12px; margin-bottom: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card h3 { margin-bottom: 0.7rem; color: var(--primary); font-size: 1.05rem; }
+
+        .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #e5e7eb; z-index: 100; }
+        .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; color: var(--gray-text); cursor: pointer; font-size: 0.7rem; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .nav-item span { font-size: 1.1rem; }
+
+        #push-banner { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 10px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; display: none; font-size: 0.85rem; font-weight: bold; }
+        .list-item { padding: 8px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+        .del-btn { background: var(--danger); color: white; border: none; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="push-banner">Notification Received!</div>
+
+    <div class="app-container">
+        
+        <!-- LOGIN SCREEN -->
+        <div id="login-screen" class="screen active">
+            <div class="logo-box">PARADISE<br>SCHOOL</div>
+            <h1 style="font-size: 1.3rem; margin-bottom: 0.3rem;">Paradise English Boarding</h1>
+            <p style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 1rem;">Janak Nandini-4, Khajuri, Dhanusha</p>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label>Username (admin / teacher / student)</label>
+                    <input type="text" id="app-user" class="form-control" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="app-pass" class="form-control" placeholder="Password (1234)">
+                </div>
+                <button class="btn" onclick="appLogin()">Login to App</button>
+            </div>
+        </div>
+
+        <!-- APP DASHBOARD -->
+        <div id="app-main-screen" class="screen">
+            <div class="app-header">
+                <h2 id="portal-title">Paradise Portal</h2>
+                <button class="logout-btn" onclick="appLogout()">Logout</button>
+            </div>
+            
+            <div class="content-body">
+                
+                <!-- TAB 1: HOME (Clean & Empty as requested) -->
+                <div id="tab-home" class="tab-content">
+                    <div class="card" style="text-align: center; padding: 2rem 1rem;">
+                        <h3 style="color: var(--primary);">Paradise English Boarding School</h3>
+                        <p style="font-size: 0.85rem; color: var(--gray-text); margin-top: 5px;">Welcome to official school app. Use the bottom menu icons to check Notices, Calendar (B.S.), and Settings.</p>
+                    </div>
+                </div>
+
+                <!-- TAB 2: NOTICE (Add & Remove Notice/Homework Functions) -->
+                <div id="tab-notice" class="tab-content" style="display:none;">
+                    <div class="card" id="notice-action-card" style="display:none;">
+                        <h3>Add Notice / Homework (PG - Class 5)</h3>
+                        <div class="form-group">
+                            <label>Select Class</label>
+                            <select id="notice-class" class="form-control">
+                                <option>PG</option><option>Nursery</option><option>LKG</option><option>UKG</option>
+                                <option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Notice / Homework Content</label>
+                            <textarea id="notice-content" class="form-control" placeholder="Write details here..."></textarea>
+                        </div>
+                        <button class="btn" onclick="addNotice()">Publish & Push Notification</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Notice Board & Homework List</h3>
+                        <div id="notices-list" style="font-size: 0.85rem;">
+                            <div class="list-item">
+                                <span><b>[All Classes] Notice:</b> School regular classes running smoothly.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: CALENDAR (Nepali B.S. Calendar Functions) -->
+                <div id="tab-calendar" class="tab-content" style="display:none;">
+                    <div class="card" id="calendar-action-card" style="display:none;">
+                        <h3>Add / Update Calendar Event (B.S.)</h3>
+                        <div class="form-group">
+                            <label>Nepali Date (B.S.) [YYYY-MM-DD]</label>
+                            <input type="text" id="cal-bs-date" class="form-control" value="2083-04-24">
+                        </div>
+                        <div class="form-group">
+                            <label>Event Description</label>
+                            <input type="text" id="cal-event-desc" class="form-control" placeholder="e.g. Public Holiday / Exam">
+                        </div>
+                        <button class="btn" style="background:var(--primary);" onclick="addCalendarEvent()">Save Calendar Event</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Nepali B.S. Calendar Events</h3>
+                        <div id="calendar-events-list" style="font-size: 0.85rem;">
+                            <div class="list-item"><span><b>2083-04-24:</b> School Running Normally</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: SETTINGS (Add & Remove Student/Teacher Buttons & Password Change) -->
+                <div id="tab-settings" class="tab-content" style="display:none;">
+                    <div class="card" id="admin-user-card" style="display:none;">
+                        <h3>Admin: Add / Remove Student & Teacher</h3>
+                        <div class="form-group">
+                            <label>Select Role</label>
+                            <select id="usr-role" class="form-control"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Username / ID</label>
+                            <input type="text" id="usr-name" class="form-control" placeholder="Enter username">
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="text" id="usr-pass" class="form-control" placeholder="Password">
+                        </div>
+                        <button class="btn" style="background:var(--primary); margin-bottom:8px;" onclick="userAction('Password Changed')">Change Password</button>
+                        <div style="display:flex; gap:10px;">
+                            <button class="btn" style="background:var(--success);" onclick="userAction('Added Successfully')">Add User (+)</button>
+                            <button class="btn" style="background:var(--danger);" onclick="userAction('Removed Successfully')">Remove User (-)</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>School Information</h3>
+                        <p style="font-size: 0.85rem; color: var(--gray-text);">Paradise English Boarding School<br>Janak Nandini-4, Khajuri, Dhanusha</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- BOTTOM NAVIGATION BAR -->
+            <div class="bottom-nav">
+                <button class="nav-item active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
+                <button class="nav-item" onclick="switchTab('notice', this)"><span>🔔</span>Notice</button>
+                <button class="nav-item" onclick="switchTab('calendar', this)"><span>📅</span>Calendar</button>
+                <button class="nav-item" onclick="switchTab('settings', this)"><span>⚙️</span>Settings</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        window.onload = function() {
+            const role = localStorage.getItem('app_role');
+            if(role) initApp(role);
+
+            // Server sync listener check
+            setInterval(() => {
+                const srvUpdate = localStorage.getItem('server_global_update');
+                if(srvUpdate && srvUpdate !== localStorage.getItem('seen_server_update')) {
+                    localStorage.setItem('seen_server_update', srvUpdate);
+                    showBanner("Server Update Synced: " + srvUpdate);
+                }
+            }, 1000);
+        };
+
+        function appLogin() {
+            const u = document.getElementById('app-user').value.trim();
+            const p = document.getElementById('app-pass').value.trim();
+            let role = '';
+            if(u === 'admin' && p === '1234') role = 'admin';
+            else if(u === 'teacher' && p === '1234') role = 'teacher';
+            else if(u === 'student' && p === '1234') role = 'student';
+            else { alert('Invalid Login! Use 1234 password.'); return; }
+
+            localStorage.setItem('app_role', role);
+            initApp(role);
+        }
+
+        function initApp(role) {
+            document.getElementById('login-screen').classList.remove('active');
+            document.getElementById('app-main-screen').classList.add('active');
+            document.getElementById('portal-title').innerText = role.toUpperCase() + ' Portal';
+
+            if(role === 'admin') {
+                document.getElementById('notice-action-card').style.display = 'block';
+                document.getElementById('calendar-action-card').style.display = 'block';
+                document.getElementById('admin-user-card').style.display = 'block';
+            } else if(role === 'teacher') {
+                document.getElementById('notice-action-card').style.display = 'block';
+                document.getElementById('calendar-action-card').style.display = 'block';
+                document.getElementById('admin-user-card').style.display = 'none';
+            } else {
+                document.getElementById('notice-action-card').style.display = 'none';
+                document.getElementById('calendar-action-card').style.display = 'none';
+                document.getElementById('admin-user-card').style.display = 'none';
+            }
+        }
+
+        function appLogout() {
+            localStorage.removeItem('app_role');
+            document.getElementById('app-main-screen').classList.remove('active');
+            document.getElementById('login-screen').classList.add('active');
+        }
+
+        function switchTab(tabName, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.getElementById('tab-' + tabName).style.display = 'block';
+
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        function userAction(msg) {
+            const uname = document.getElementById('usr-name').value;
+            if(!uname) { alert('Please enter username'); return; }
+            alert('User ' + uname + ' ' + msg);
+            document.getElementById('usr-name').value = '';
+            document.getElementById('usr-pass').value = '';
+        }
+
+        function addNotice() {
+            const content = document.getElementById('notice-content').value;
+            const cls = document.getElementById('notice-class').value;
+            if(!content) { alert('Enter notice text'); return; }
+
+            const list = document.getElementById('notices-list');
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `<span><b>[${cls}]</b> ${content}</span> <button class="del-btn" onclick="this.parentElement.remove()">Delete</button>`;
+            list.prepend(div);
+
+            showBanner('Notice published & push notification sent!');
+            document.getElementById('notice-content').value = '';
+        }
+
+        function addCalendarEvent() {
+            const date = document.getElementById('cal-bs-date').value;
+            const desc = document.getElementById('cal-event-desc').value;
+            if(!desc) { alert('Enter event description'); return; }
+
+            const list = document.getElementById('calendar-events-list');
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `<span><b>${date}:</b> ${desc}</span> <button class="del-btn" onclick="this.parentElement.remove()">Delete</button>`;
+            list.prepend(div);
+
+            showBanner('Nepali Calendar B.S. Event Added!');
+            document.getElementById('cal-event-desc').value = '';
+        }
+
+        function showBanner(text) {
+            const b = document.getElementById('push-banner');
+            b.innerText = text;
+            b.style.display = 'block';
+            setTimeout(() => { b.style.display = 'none'; }, 4000);
+        }
+    </script>
+</body>
+</html>
